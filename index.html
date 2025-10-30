@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Home</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <!--
+      Need a visual blank slate?
+      Remove all code in `styles.css`!
+    -->
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <nav>
+      <a href="/" aria-current="page">Home</a>
+      <a href="/page2.html">Other page</a>
+    </nav>
+    <main>
+      <h1>Home page</h1>
+    </main>
+  </body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2-Player Cricket Quiz</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the game */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Style for the correct answer button */
+        .option-btn.correct {
+            background-color: #22c55e !important; /* green-500 */
+            border-color: #16a34a !important; /* green-600 */
+        }
+
+        /* Style for the incorrect answer button */
+        .option-btn.incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            border-color: #dc2626 !important; /* red-600 */
+        }
+
+        /* Style for disabled buttons after an answer */
+        .option-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Game Container -->
+    <div id="game-container" class="bg-white w-full max-w-3xl p-6 sm:p-10 rounded-2xl shadow-2xl text-center">
+        
+        <h1 class="text-4xl font-extrabold text-blue-600 mb-6">Cricket Quiz Challenge</h1>
+
+        <!-- Scoreboard -->
+        <div class="flex justify-around mb-8 text-2xl font-bold">
+            <div class="text-blue-700">
+                Player 1: <span id="p1-score" class="block text-4xl">0</span>
+            </div>
+            <div class="text-red-700">
+                Player 2: <span id="p2-score" class="block text-4xl">0</span>
+            </div>
+        </div>
+
+        <!-- Turn Indicator -->
+        <h2 id="turn-indicator" class="text-3xl font-bold text-gray-800 mb-6"></h2>
+
+        <!-- Quiz Area -->
+        <div id="quiz-area">
+            <!-- Question Text -->
+            <p id="question-text" class="text-2xl font-semibold text-gray-900 mb-8 min-h-[100px] flex items-center justify-center"></p>
+            
+            <!-- Options Container -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options buttons will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Feedback and Next Button -->
+        <div class="mt-8">
+            <p id="feedback-text" class="text-xl font-semibold h-8"></p>
+            <button id="next-button" class="hidden bg-gray-800 text-white font-bold py-3 px-10 rounded-lg text-lg hover:bg-gray-700 transition duration-200 mt-4">
+                Next Question
+            </button>
+        </div>
+
+    </div>
+
+    <!-- End Screen Modal -->
+    <div id="end-screen" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+        <div class="bg-white p-8 sm:p-12 rounded-2xl shadow-xl text-center w-full max-w-md">
+            <h2 id="end-title" class="text-4xl font-extrabold mb-6">Game Over!</h2>
+            <p class="text-2xl font-semibold text-gray-700 mb-6">Final Scores:</p>
+            <div class="space-y-4 text-2xl">
+                <p>Player 1: <span id="final-p1-score" class="font-bold text-blue-700"></span></p>
+                <p>Player 2: <span id="final-p2-score" class="font-bold text-red-700"></span></p>
+            </div>
+            <p id="winner-text" class="text-3xl font-bold text-green-600 mt-8"></p>
+            <button id="restart-button" class="bg-blue-600 text-white font-bold py-4 px-10 rounded-lg text-xl hover:bg-blue-700 transition duration-200 mt-10">
+                Play Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const p1ScoreEl = document.getElementById('p1-score');
+        const p2ScoreEl = document.getElementById('p2-score');
+        const turnIndicatorEl = document.getElementById('turn-indicator');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const nextButtonEl = document.getElementById('next-button');
+        const endScreenEl = document.getElementById('end-screen');
+        const finalP1ScoreEl = document.getElementById('final-p1-score');
+        const finalP2ScoreEl = document.getElementById('final-p2-score');
+        const winnerTextEl = document.getElementById('winner-text');
+        const restartButtonEl = document.getElementById('restart-button');
+
+        // --- Quiz Questions ---
+        const questions = [
+            {
+                question: "Who is known as the 'God of Cricket'?",
+                options: ["Virat Kohli", "Sachin Tendulkar", "MS Dhoni", "Brian Lara"],
+                correctAnswer: "Sachin Tendulkar"
+            },
+            {
+                question: "Who holds the record for the highest individual score in Test cricket?",
+                options: ["Virender Sehwag", "Chris Gayle", "Brian Lara", "Don Bradman"],
+                correctAnswer: "Brian Lara"
+            },
+            {
+                question: "Which team won the first-ever ICC T20 World Cup in 2007?",
+                options: ["Pakistan", "Australia", "Sri Lanka", "India"],
+                correctAnswer: "India"
+            },
+            {
+                question: "What does 'LBW' stand for in cricket?",
+                options: ["Leg Before Wicket", "Long Ball Wide", "Leg Bye Wicket", "Light Bat Weight"],
+                correctAnswer: "Leg Before Wicket"
+            },
+            {
+                question: "How many overs are in a One Day International (ODI) match?",
+                options: ["20", "40", "50", "60"],
+                correctAnswer: "50"
+            },
+            {
+                question: "Which Australian leg-spinner took 708 Test wickets?",
+                options: ["Shane Warne", "Stuart MacGill", "Nathan Lyon", "Adam Zampa"],
+                correctAnswer: "Shane Warne"
+            },
+            {
+                question: "Who won the ICC ODI World Cup in 2023?",
+                options: ["India", "South Africa", "Australia", "New Zealand"],
+                correctAnswer: "Australia"
+            },
+            {
+                question: "Who holds the record for the fastest century in ODIs?",
+                options: ["AB de Villiers", "Shahid Afridi", "Virat Kohli", "Jos Buttler"],
+                correctAnswer: "AB de Villiers"
+            },
+            {
+                question: "In which year was the first official Test match played?",
+                options: ["1901", "1877", "1882", "1920"],
+                correctAnswer: "1877"
+            },
+            {
+                question: "What is the term for a score of 111 in cricket, considered unlucky by some?",
+                options: ["Duck", "Century", "Nelson", "Hat-trick"],
+                correctAnswer: "Nelson"
+            }
+        ];
+
+        // --- Game State ---
+        let player1Score = 0;
+        let player2Score = 0;
+        let currentPlayer = 1;
+        let currentQuestionIndex = 0;
+        let answerSelected = false;
+
+        // --- Functions ---
+
+        /**
+         * Initializes or resets the game state
+         */
+        function startGame() {
+            player1Score = 0;
+            player2Score = 0;
+            currentPlayer = 1;
+            currentQuestionIndex = 0;
+            answerSelected = false;
+            
+            endScreenEl.classList.add('hidden');
+            nextButtonEl.classList.add('hidden');
+            feedbackTextEl.textContent = '';
+            
+            updateScoreDisplay();
+            loadQuestion();
+        }
+
+        /**
+         * Loads the current question and options
+         */
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                showEndScreen();
+                return;
+            }
+
+            answerSelected = false;
+            const currentQuestion = questions[currentQuestionIndex];
+
+            // Clear previous options
+            optionsContainerEl.innerHTML = '';
+            
+            // Set question text and turn indicator
+            questionTextEl.textContent = currentQuestion.question;
+            turnIndicatorEl.textContent = `Player ${currentPlayer}'s Turn`;
+            turnIndicatorEl.className = `text-3xl font-bold mb-6 ${currentPlayer === 1 ? 'text-blue-700' : 'text-red-700'}`;
+
+
+            // Create and append option buttons
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'option-btn w-full bg-blue-500 text-white font-medium py-4 px-6 rounded-lg text-lg hover:bg-blue-600 transition duration-200 border-b-4 border-blue-700 active:border-b-2';
+                
+                button.addEventListener('click', () => checkAnswer(option, button));
+                optionsContainerEl.appendChild(button);
+            });
+
+            // Hide next button until answer is selected
+            nextButtonEl.classList.add('hidden');
+            feedbackTextEl.textContent = '';
+        }
+
+        /**
+         * Checks the selected answer against the correct answer
+         */
+        function checkAnswer(selectedOption, buttonEl) {
+            if (answerSelected) return; // Prevent multiple clicks
+            answerSelected = true;
+
+            // Disable all option buttons
+            const optionButtons = optionsContainerEl.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => btn.disabled = true);
+
+            const correctAnswer = questions[currentQuestionIndex].correctAnswer;
+
+            if (selectedOption === correctAnswer) {
+                // Correct answer
+                buttonEl.classList.add('correct');
+                feedbackTextEl.textContent = 'Correct!';
+                feedbackTextEl.className = 'text-xl font-semibold h-8 text-green-600';
+                
+                // Update score
+                if (currentPlayer === 1) {
+                    player1Score++;
+                } else {
+                    player2Score++;
+                }
+            } else {
+                // Incorrect answer
+                buttonEl.classList.add('incorrect');
+                feedbackTextEl.textContent = `Wrong! The correct answer was: ${correctAnswer}`;
+                feedbackTextEl.className = 'text-xl font-semibold h-8 text-red-600';
+
+                // Highlight the correct answer
+                optionButtons.forEach(btn => {
+                    if (btn.textContent === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            updateScoreDisplay();
+            nextButtonEl.classList.remove('hidden');
+        }
+
+        /**
+         * Updates the score display on the UI
+         */
+        function updateScoreDisplay() {
+            p1ScoreEl.textContent = player1Score;
+            p2ScoreEl.textContent = player2Score;
+        }
+
+        /**
+         * Moves to the next question and switches player
+         */
+        function handleNextQuestion() {
+            currentQuestionIndex++;
+            currentPlayer = currentPlayer === 1 ? 2 : 1; // Switch player
+            loadQuestion();
+        }
+
+        /**
+         * Displays the final scores and winner
+         */
+        function showEndScreen() {
+            finalP1ScoreEl.textContent = player1Score;
+            finalP2ScoreEl.textContent = player2Score;
+
+            if (player1Score > player2Score) {
+                winnerTextEl.textContent = 'Player 1 Wins! 🏆';
+                winnerTextEl.className = 'text-3xl font-bold mt-8 text-blue-700';
+            } else if (player2Score > player1Score) {
+                winnerTextEl.textContent = 'Player 2 Wins! 🏆';
+                 winnerTextEl.className = 'text-3xl font-bold mt-8 text-red-700';
+            } else {
+                winnerTextEl.textContent = "It's a Tie! 🤝";
+                 winnerTextEl.className = 'text-3xl font-bold mt-8 text-gray-700';
+            }
+
+            endScreenEl.classList.remove('hidden');
+        }
+
+        // --- Event Listeners ---
+        nextButtonEl.addEventListener('click', handleNextQuestion);
+        restartButtonEl.addEventListener('click', startGame);
+
+        // --- Start Game on Page Load ---
+        document.addEventListener('DOMContentLoaded', startGame);
+
+    </script>
+</body>
+</html>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
